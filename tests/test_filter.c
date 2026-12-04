@@ -108,5 +108,16 @@ int main(void)
 	}
 	CHECK(strcmp(f.app_id, "kitty") == 0);
 
+	/* output names */
+	f = make(NULL, NULL, NULL);
+	CHECK(filter_match_output(&f, "DP-1"));
+	CHECK(filter_set(&f, "output", "HDMI-A-2") == 0);
+	CHECK(filter_match_output(&f, "HDMI-A-2"));
+	CHECK(!filter_match_output(&f, "DP-1"));
+	CHECK(!filter_match_output(&f, NULL));
+	CHECK(filter_set(&f, "output", "!DP-1") == 0);
+	CHECK(filter_match_output(&f, "HDMI-A-2"));
+	CHECK(!filter_match_output(&f, "dp-1"));
+
 	return failures ? 1 : 0;
 }

@@ -93,6 +93,10 @@ int filter_set(struct filter *f, const char *key, const char *value)
 		memcpy(f->title, value, strlen(value) + 1);
 		return 0;
 	}
+	if (!strcmp(key, "output")) {
+		memcpy(f->output, value, strlen(value) + 1);
+		return 0;
+	}
 	if (strcmp(key, "status"))
 		return -1;
 	p = value;
@@ -113,4 +117,9 @@ int filter_match(const struct filter *f, const char *app_id, const char *title, 
 	return list_match(f->app_id, term_glob, app_id ? app_id : "") &&
 		list_match(f->title, term_glob, title ? title : "") &&
 		list_match(f->status, term_status, &status);
+}
+
+int filter_match_output(const struct filter *f, const char *name)
+{
+	return list_match(f->output, term_glob, name ? name : "");
 }

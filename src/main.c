@@ -111,7 +111,7 @@ static int usage(const char *argv0)
 		"                          [--next | --prev]\n"
 		"       %s --show --multi-select [--app-id LIST] [--title LIST] [--status LIST]\n"
 		"       %s --switch [--app-id LIST] [--title LIST] [--status LIST]\n"
-		"       %s --list [--count N] [--app-id LIST] [--title LIST] [--status LIST]\n"
+		"       %s --list [--count N] [--app-id LIST] [--title LIST] [--status LIST] [--output LIST]\n"
 		"       %s --activate <identifier>\n"
 		"       %s --quit\n"
 		"       %s --capture <identifier> <out.png>\n"

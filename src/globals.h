@@ -13,6 +13,7 @@
 struct output {
 	uint32_t name; /* registry name */
 	struct wl_output *wl;
+	char *label; /* connector name such as HDMI-A-2 (wl_output v4), NULL until known */
 	struct output *next;
 };
 

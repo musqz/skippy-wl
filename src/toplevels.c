@@ -332,6 +332,13 @@ int toplevel_on_output(const struct toplevel *t, const struct wl_output *out)
 {
 	if (!t->w || !t->w->n_outs)
 		return 1;
+	return toplevel_has_output(t, out);
+}
+
+int toplevel_has_output(const struct toplevel *t, const struct wl_output *out)
+{
+	if (!t->w)
+		return 0;
 	for (int i = 0; i < t->w->n_outs; i++)
 		if (t->w->outs[i] == out)
 			return 1;

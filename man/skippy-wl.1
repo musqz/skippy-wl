@@ -39,6 +39,8 @@ skippy-wl \- window overview for labwc
 .IR LIST ]
 .RB [ \-\-status
 .IR LIST ]
+.RB [ \-\-output
+.IR LIST ]
 .br
 .B skippy-wl \-\-activate
 .I identifier
@@ -149,6 +151,13 @@ Match the window state:
 .BR fullscreen
 or
 .BR activated .
+.TP
+.BI \-\-output " LIST"
+Match the output (monitor) the window is on, by connector name as in
+.BR wlr\-randr ,
+for example
+.IR HDMI\-A\-2 .
+A window on several outputs matches if any of them does.
 .PP
 A
 .I LIST
@@ -162,6 +171,8 @@ Examples:
 .PP
 A window whose state is not known (the compositor gave no matching handle) never matches a
 .B \-\-status
+or
+.B \-\-output
 filter. Nothing is shown if no window matches. Quote patterns so the shell does not expand them.
 .SH OVERLAY KEYS
 Defaults. Change them with
