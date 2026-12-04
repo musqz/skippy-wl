@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Add `--list [--count N]`, which prints the identifiers of the windows, most recently used first. Needs the daemon.
+- Add `--output`, a filter for the monitor a window is on, by connector name such as `HDMI-A-2`.
+
 ## 0.2.0
 - Select the next or previous window with the mouse wheel; a click then acts on the selection until the cursor moves.
 - Give each label a dark fill and an outline in the color of its tile frame, unless `[label]` sets colors.
