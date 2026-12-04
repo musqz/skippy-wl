@@ -15,6 +15,6 @@ pkgbase = skippy-wl
 	depends = librsvg
 	depends = wayland
 	source = skippy-wl-0.3.0.tar.gz::https://github.com/musqz/skippy-wl/archive/refs/tags/v0.3.0.tar.gz
-	sha256sums = SKIP
+	sha256sums = fe5296fed383c2805ce04e760aaffa8bb06e5def26b1ade87397f4e514fd563b
 
 pkgname = skippy-wl
