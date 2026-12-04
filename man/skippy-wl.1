@@ -30,6 +30,16 @@ skippy-wl \- window overview for labwc
 .RB [ \-\-status
 .IR LIST ]
 .br
+.B skippy-wl \-\-list
+.RB [ \-\-count
+.IR N ]
+.RB [ \-\-app\-id
+.IR LIST ]
+.RB [ \-\-title
+.IR LIST ]
+.RB [ \-\-status
+.IR LIST ]
+.br
 .B skippy-wl \-\-activate
 .I identifier
 .br
@@ -74,6 +84,13 @@ the identifiers of the toggled windows are printed to stdout, one per line, in t
 Focus the window with that toplevel identifier, such as one printed by
 .BR "\-\-show \-\-multi\-select" .
 Unminimizes the window and switches to its workspace. Exits 1 if no such window exists or it cannot be activated. Runs in its own process.
+.TP
+.BI \-\-list " " [ \-\-count " N]"
+Print the identifiers of the windows, one per line, most recently used first, and draw nothing. The focused window is first. With
+.B \-\-count
+only the first N (1 to 1000). Takes the filters below. Exits 1 if no window matches.
+.br
+Needs the daemon: the usage order only exists there.
 .TP
 .B \-\-switch
 Focus the previous window at once and draw nothing: the second window in the usage order, or the first if no window has focus.

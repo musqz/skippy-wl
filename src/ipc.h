@@ -17,4 +17,7 @@ void ipc_close(int listen_fd);
 /* client: 0 on "ok"; -1 if no daemon is listening; -2 on any other reply (printed to stderr) */
 int ipc_send(const char *cmd);
 
+/* client: like ipc_send, then prints the rest of the reply to stdout; 1 if it is empty */
+int ipc_query(const char *cmd);
+
 #endif

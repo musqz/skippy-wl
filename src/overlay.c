@@ -172,22 +172,23 @@ static int any_match(void)
 	return 0;
 }
 
-static int tiles_build(void)
+/* matching windows, most recently active first; stable, so never-activated windows keep list order */
+static struct toplevel **ordered(int *count)
 {
 	struct toplevel *t, **order;
 	int i = 0, n = 0;
 
 	for (t = toplevels_first(); t; t = t->next)
 		n += wanted(t);
+	*count = n;
 	if (!n)
-		return 0;
+		return NULL;
 	order = malloc((size_t)n * sizeof(*order));
 	if (!order)
-		return -1;
+		return NULL;
 	for (t = toplevels_first(); t; t = t->next)
 		if (wanted(t))
 			order[i++] = t;
-	/* most recently active first; stable, so never-activated windows keep list order */
 	for (i = 1; i < n; i++) {
 		struct toplevel *k = order[i];
 		int j = i;
@@ -196,6 +197,19 @@ static int tiles_build(void)
 			order[j] = order[j - 1];
 		order[j] = k;
 	}
+	return order;
+}
+
+static int tiles_build(void)
+{
+	struct toplevel *t, **order;
+	int i, n;
+
+	order = ordered(&n);
+	if (!n)
+		return 0;
+	if (!order)
+		return -1;
 	st.tiles = calloc((size_t)n, sizeof(*st.tiles));
 	if (!st.tiles) {
 		free(order);
@@ -1512,6 +1526,32 @@ out:
 	input_finish();
 	tiles_finish();
 	return rc;
+}
+
+char *overlay_list(const struct filter *filter, int max)
+{
+	const struct filter *saved = st.filter; /* the overlay may be open with its own filter and config */
+	struct toplevel **order;
+	char *out, *p;
+	int i, n;
+
+	st.filter = filter;
+	if (!active)
+		config_load(&cfg);
+	order = ordered(&n);
+	st.filter = saved;
+	if (n && !order)
+		return NULL;
+	if (max > 0 && n > max)
+		n = max;
+	out = malloc(3 + (size_t)n * 64 + 1);
+	if (out) {
+		p = out + sprintf(out, "ok\n");
+		for (i = 0; i < n; i++)
+			p += sprintf(p, "%.60s\n", order[i]->identifier ? order[i]->identifier : "");
+	}
+	free(order);
+	return out;
 }
 
 void overlay_cancel(void)

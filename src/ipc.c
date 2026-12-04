@@ -142,3 +142,33 @@ int ipc_send(const char *cmd)
 	}
 	return 0;
 }
+
+int ipc_query(const char *cmd)
+{
+	struct timeval tv = { 2, 0 };
+	char buf[65536];
+	size_t len = 0;
+	ssize_t n;
+	int fd;
+
+	signal(SIGPIPE, SIG_IGN);
+	fd = connect_daemon();
+	if (fd < 0)
+		return -1;
+	setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+	if (dprintf(fd, "%s\n", cmd) < 0) {
+		close(fd);
+		fprintf(stderr, "skippy-wl: cannot talk to the daemon\n");
+		return -2;
+	}
+	while (len < sizeof(buf) - 1 && (n = read(fd, buf + len, sizeof(buf) - 1 - len)) > 0)
+		len += (size_t)n;
+	close(fd);
+	buf[len] = 0;
+	if (strncmp(buf, "ok\n", 3)) {
+		fprintf(stderr, "skippy-wl: %s", len ? buf : "no reply from the daemon\n");
+		return -2;
+	}
+	fputs(buf + 3, stdout);
+	return buf[3] ? 0 : 1;
+}
