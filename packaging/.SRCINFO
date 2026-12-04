@@ -1,6 +1,6 @@
 pkgbase = skippy-wl
 	pkgdesc = Window overview for labwc
-	pkgver = 0.2.0
+	pkgver = 0.3.0
 	pkgrel = 1
 	url = https://github.com/musqz/skippy-wl
 	arch = x86_64
@@ -14,7 +14,7 @@ pkgbase = skippy-wl
 	depends = pango
 	depends = librsvg
 	depends = wayland
-	source = skippy-wl-0.2.0.tar.gz::https://github.com/musqz/skippy-wl/archive/refs/tags/v0.2.0.tar.gz
-	sha256sums = 79666d60c433042c8f2fd6ff555f9c8103ffaf4262f16f20d73e7013e96cb283
+	source = skippy-wl-0.3.0.tar.gz::https://github.com/musqz/skippy-wl/archive/refs/tags/v0.3.0.tar.gz
+	sha256sums = SKIP
 
 pkgname = skippy-wl

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 - Add `--list [--count N]`, which prints the identifiers of the windows, most recently used first. Needs the daemon.
 - Add `--output`, a filter for the monitor a window is on, by connector name such as `HDMI-A-2`.
 
