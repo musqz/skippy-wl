@@ -14,6 +14,7 @@ static int listen_fd;
 static int want_show, want_quit, want_switch;
 static struct filter pending; /* filter of the next overlay */
 static int pending_dir;
+static struct globals *glob;
 static int list_max; /* "count" of the list command, 0 = all */
 
 /* "verb\tkey=value\t...": fills f, *dir (dir=next|prev) and list_max, returns the verb; NULL if invalid */
@@ -84,7 +85,7 @@ static void on_command(void)
 			want_switch = 1;
 		}
 	} else if (!strcmp(verb, "list")) {
-		char *out = overlay_list(&f, list_max);
+		char *out = overlay_list(glob, &f, list_max);
 
 		ipc_reply(client, out ? out : "list failed\n");
 		free(out);
@@ -117,6 +118,7 @@ int daemon_run(struct globals *g)
 	sigset_t block, old;
 	int rc = 0;
 
+	glob = g;
 	listen_fd = ipc_listen();
 	if (listen_fd == -2) {
 		fprintf(stderr, "skippy-wl: daemon already running\n");

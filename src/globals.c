@@ -5,6 +5,24 @@
 #include "globals.h"
 #include "toplevels.h"
 
+static void o_geometry(void *d, struct wl_output *wl, int32_t x, int32_t y, int32_t w, int32_t h,
+		int32_t sp, const char *mk, const char *md, int32_t t)
+{ (void)d; (void)wl; (void)x; (void)y; (void)w; (void)h; (void)sp; (void)mk; (void)md; (void)t; }
+static void o_mode(void *d, struct wl_output *wl, uint32_t f, int32_t w, int32_t h, int32_t r)
+{ (void)d; (void)wl; (void)f; (void)w; (void)h; (void)r; }
+static void o_done(void *d, struct wl_output *wl) { (void)d; (void)wl; }
+static void o_scale(void *d, struct wl_output *wl, int32_t s) { (void)d; (void)wl; (void)s; }
+static void o_name(void *d, struct wl_output *wl, const char *name)
+{
+	struct output *o = d;
+
+	(void)wl;
+	free(o->label);
+	o->label = strdup(name);
+}
+static void o_desc(void *d, struct wl_output *wl, const char *s) { (void)d; (void)wl; (void)s; }
+static const struct wl_output_listener out_l = { o_geometry, o_mode, o_done, o_scale, o_name, o_desc };
+
 static void r_global(void *d, struct wl_registry *r, uint32_t name, const char *iface, uint32_t v)
 {
 	struct globals *g = d;
@@ -36,7 +54,8 @@ static void r_global(void *d, struct wl_registry *r, uint32_t name, const char *
 		if (!o)
 			return;
 		o->name = name;
-		o->wl = wl_registry_bind(r, name, &wl_output_interface, 1);
+		o->wl = wl_registry_bind(r, name, &wl_output_interface, v < 4 ? v : 4);
+		wl_output_add_listener(o->wl, &out_l, o);
 		o->next = g->outputs;
 		g->outputs = o;
 	}
@@ -56,6 +75,7 @@ static void r_remove(void *d, struct wl_registry *r, uint32_t name)
 		*p = o->next;
 		toplevels_output_removed(o->wl);
 		wl_output_destroy(o->wl);
+		free(o->label);
 		free(o);
 		return;
 	}
@@ -86,6 +106,7 @@ void globals_finish(struct globals *g)
 
 		g->outputs = o->next;
 		wl_output_destroy(o->wl);
+		free(o->label);
 		free(o);
 	}
 	wl_display_disconnect(g->display);

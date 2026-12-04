@@ -147,9 +147,21 @@ static int hidden(const struct toplevel *t)
 	return config_hidden(&cfg, t->app_id, t->title, toplevel_status(t));
 }
 
+/* an empty output filter passes everything; a window with unknown outputs fails a set one */
+static int on_wanted_output(const struct toplevel *t)
+{
+	if (!st.filter->output[0])
+		return 1;
+	for (const struct output *o = st.g->outputs; o; o = o->next)
+		if (o->label && toplevel_has_output(t, o->wl) && filter_match_output(st.filter, o->label))
+			return 1;
+	return 0;
+}
+
 static int wanted(const struct toplevel *t)
 {
-	return !hidden(t) && filter_match(st.filter, t->app_id, t->title, toplevel_status(t));
+	return !hidden(t) && filter_match(st.filter, t->app_id, t->title, toplevel_status(t)) &&
+		on_wanted_output(t);
 }
 
 /* case-insensitive substring of the app id or title; the empty query matches all */
@@ -1528,13 +1540,14 @@ out:
 	return rc;
 }
 
-char *overlay_list(const struct filter *filter, int max)
+char *overlay_list(struct globals *g, const struct filter *filter, int max)
 {
 	const struct filter *saved = st.filter; /* the overlay may be open with its own filter and config */
 	struct toplevel **order;
 	char *out, *p;
 	int i, n;
 
+	st.g = g;
 	st.filter = filter;
 	if (!active)
 		config_load(&cfg);
