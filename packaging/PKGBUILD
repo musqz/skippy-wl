@@ -9,7 +9,7 @@ license=('GPL-3.0-or-later')
 depends=('cairo' 'gdk-pixbuf2' 'glib2' 'libheif' 'libxkbcommon' 'pango' 'librsvg' 'wayland')
 makedepends=('meson')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('fe5296fed383c2805ce04e760aaffa8bb06e5def26b1ade87397f4e514fd563b')
 
 build() {
 	arch-meson "$pkgname-$pkgver" build
