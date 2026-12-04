@@ -111,12 +111,13 @@ static int usage(const char *argv0)
 		"                          [--next | --prev]\n"
 		"       %s --show --multi-select [--app-id LIST] [--title LIST] [--status LIST]\n"
 		"       %s --switch [--app-id LIST] [--title LIST] [--status LIST]\n"
+		"       %s --list [--count N] [--app-id LIST] [--title LIST] [--status LIST]\n"
 		"       %s --activate <identifier>\n"
 		"       %s --quit\n"
 		"       %s --capture <identifier> <out.png>\n"
 		"       %s --capture-all <dir>\n"
 		"       %s --version\n"
-		"LIST: comma separated globs; prefix a term with ! to exclude it, e.g. --app-id '!conky'\n", SKIPPY_VERSION, argv0, argv0, argv0, argv0, argv0, argv0, argv0, argv0, argv0);
+		"LIST: comma separated globs; prefix a term with ! to exclude it, e.g. --app-id '!conky'\n", SKIPPY_VERSION, argv0, argv0, argv0, argv0, argv0, argv0, argv0, argv0, argv0, argv0);
 	return 1;
 }
 
@@ -193,7 +194,7 @@ int main(int argc, char **argv)
 	if (argc == 2 && !strcmp(argv[1], "--daemon")) {
 		mode = MODE_DAEMON;
 	} else if (argc >= 2 && (!strcmp(argv[1], "--show") || !strcmp(argv[1], "--toggle") ||
-			!strcmp(argv[1], "--switch"))) {
+			!strcmp(argv[1], "--switch") || !strcmp(argv[1], "--list"))) {
 		char cmd[IPC_CMD_LEN];
 		size_t len = (size_t)snprintf(cmd, sizeof(cmd), "%s", argv[1] + 2);
 
@@ -202,8 +203,8 @@ int main(int argc, char **argv)
 			int n;
 
 			if (!strcmp(argv[i], "--next") || !strcmp(argv[i], "--prev")) {
-				if (!strcmp(argv[1], "--switch")) {
-					fprintf(stderr, "skippy-wl: --switch does not take %s\n", argv[i]);
+				if (!strcmp(argv[1], "--switch") || !strcmp(argv[1], "--list")) {
+					fprintf(stderr, "skippy-wl: %s does not take %s\n", argv[1], argv[i]);
 					return 1;
 				}
 				dir = argv[i][2] == 'n' ? 1 : -1;
@@ -239,7 +240,8 @@ int main(int argc, char **argv)
 				fprintf(stderr, "skippy-wl: %s: tabs and line breaks are not allowed\n", argv[i]);
 				return 1;
 			}
-			if (filter_set(&filter, key, val) < 0) {
+			if (!(!strcmp(argv[1], "--list") && !strcmp(key, "count")) &&
+					filter_set(&filter, key, val) < 0) {
 				fprintf(stderr, "skippy-wl: invalid %s: unknown option, unknown status name or value too long\n",
 					argv[i]);
 				return 1;
@@ -254,6 +256,13 @@ int main(int argc, char **argv)
 		if (multi && dir) {
 			fprintf(stderr, "skippy-wl: --multi-select does not take --next or --prev\n");
 			return 1;
+		}
+		if (!strcmp(argv[1], "--list")) {
+			int r = ipc_query(cmd);
+
+			if (r == -1)
+				fprintf(stderr, "skippy-wl: --list needs the daemon (start one with --daemon)\n");
+			return r == 0 ? 0 : 1;
 		}
 		/* the picks go to this process's stdout, so the daemon cannot run it */
 		int sent = multi ? -1 : ipc_send(cmd);

@@ -28,6 +28,12 @@ void overlay_cycle(int dir);
  */
 int overlay_switch(struct globals *g, const struct filter *filter);
 
+/*
+ * "ok\n" and the identifiers of the first max (0 = all) windows matching filter, one per line, most
+ * recently used first. malloc'd; NULL on failure. Draws nothing.
+ */
+char *overlay_list(const struct filter *filter, int max);
+
 /* close the overlay without picking; no-op when it is not shown */
 void overlay_cancel(void);
 int overlay_active(void);

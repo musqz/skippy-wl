@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include <signal.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "daemon.h"
@@ -13,14 +14,16 @@ static int listen_fd;
 static int want_show, want_quit, want_switch;
 static struct filter pending; /* filter of the next overlay */
 static int pending_dir;
+static int list_max; /* "count" of the list command, 0 = all */
 
-/* "verb\tkey=value\t...": fills f and *dir (dir=next|prev), returns the verb; NULL if invalid */
+/* "verb\tkey=value\t...": fills f, *dir (dir=next|prev) and list_max, returns the verb; NULL if invalid */
 static char *split_command(char *cmd, struct filter *f, int *dir)
 {
 	char *save, *tok, *verb = strtok_r(cmd, "\t", &save);
 
 	memset(f, 0, sizeof(*f));
 	*dir = 0;
+	list_max = 0;
 	while (verb && (tok = strtok_r(NULL, "\t", &save))) {
 		char *eq = strchr(tok, '=');
 
@@ -31,6 +34,15 @@ static char *split_command(char *cmd, struct filter *f, int *dir)
 			if (strcmp(eq + 1, "next") && strcmp(eq + 1, "prev"))
 				return NULL;
 			*dir = eq[1] == 'n' ? 1 : -1;
+			continue;
+		}
+		if (!strcmp(tok, "count")) {
+			char *end;
+			long v = strtol(eq + 1, &end, 10);
+
+			if (*end || v < 1 || v > 1000)
+				return NULL;
+			list_max = (int)v;
 			continue;
 		}
 		if (filter_set(f, tok, eq + 1) < 0)
@@ -71,6 +83,12 @@ static void on_command(void)
 			pending = f;
 			want_switch = 1;
 		}
+	} else if (!strcmp(verb, "list")) {
+		char *out = overlay_list(&f, list_max);
+
+		ipc_reply(client, out ? out : "list failed\n");
+		free(out);
+		return;
 	} else if (!strcmp(verb, "quit")) {
 		want_quit = 1;
 		overlay_cancel();
