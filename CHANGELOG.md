@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.1
 - Stop the systemd service from restarting in a loop when the compositor goes away.
 
 ## 0.3.0
